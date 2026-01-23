@@ -18,4 +18,8 @@ async def lifespan(app: FastAPI):
 # pass lifespan to fastapi
 app = FastAPI(title="YT Converter Backend", lifespan=lifespan)
 
+@app.get("/")
+def health():
+    return {"status": "ok", "service": "YT Converter Backend"}
+
 app.include_router(router)
