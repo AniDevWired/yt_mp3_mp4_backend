@@ -37,7 +37,7 @@ def enqueue_job(url, fmt):
     return job_id
 
 video_url = "https://www.youtube.com/watch?v=SWATpeuKlng"  # replace with restricted video if you want
-job_id = enqueue_job(video_url, "mp4")
+job_id = enqueue_job(video_url, "mp3")
 print("Job enqueued with ID:", job_id)
 
 # --- Step 3: Poll job status ---

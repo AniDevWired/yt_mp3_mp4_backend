@@ -1,18 +1,23 @@
+import os
 from threading import Lock
 
 _lock = Lock()
-YOUTUBE_COOKIES = None
+COOKIE_FILE = "cookies.txt"
 
 def set_cookies(cookie_string: str):
-    global YOUTUBE_COOKIES
     with _lock:
-        YOUTUBE_COOKIES = cookie_string
+        with open(COOKIE_FILE, "w") as f:
+            f.write(cookie_string)
+
 
 def get_cookies() -> str | None:
+    if not os.path.isfile(COOKIE_FILE):
+        return None
     with _lock:
-        return YOUTUBE_COOKIES
+        with open(COOKIE_FILE, "r") as f:
+            return f.read()
 
 def clear_cookies() -> None:
-    global YOUTUBE_COOKIES
     with _lock:
-        YOUTUBE_COOKIES = None
+        if os.path.isfile(COOKIE_FILE):
+            os.remove(COOKIE_FILE)
