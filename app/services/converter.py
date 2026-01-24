@@ -3,6 +3,7 @@ import uuid
 from yt_dlp import YoutubeDL
 
 from app.core.config import DOWNLOAD_DIR
+from app.core.cookies import get_cookies
 
 
 def convert_video(url: str, output_format: str, progress_callback=None):
@@ -26,6 +27,11 @@ def convert_video(url: str, output_format: str, progress_callback=None):
             if progress_callback:
                     progress_callback(90, "Converting")
 
+
+    cookies = get_cookies()
+
+    headers = {"Cookie": cookies} if cookies else {}
+
     if output_format == "mp3":
         ydl_opts = {
             "format": "bestaudio/best",
@@ -39,6 +45,7 @@ def convert_video(url: str, output_format: str, progress_callback=None):
                 }
             ],
             "quiet": True,
+            "headers": headers,
         }
     elif output_format == "mp4":
         ydl_opts = {
@@ -47,6 +54,7 @@ def convert_video(url: str, output_format: str, progress_callback=None):
             "merge_output_format": "mp4",
             "progress_hooks": [hook],
             "quiet": True,
+            "headers": headers,
         }
     else:
         raise ValueError(f"Unknown output format: {output_format}")

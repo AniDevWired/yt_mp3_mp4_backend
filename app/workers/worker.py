@@ -36,9 +36,11 @@ def worker_loop():
             job["message"] = "Conversion completed successfully"
 
         except DownloadError as e:
-            if "HTTP Error 403" in str(e):
+            if "HTTP Error 403" in str(e) or "sign in to confirm" in str(e).lower():
                 job["status"] = "failed"
-                job["message"] = "Video cannot be downloaded due to restricted permissions"
+                job["message"] = "Video cannot be downloaded due to restricted permissions. Cookies may be invalid."
+                from app.core.cookies import clear_cookies
+                clear_cookies()
             else:
                 job["status"] = "failed"
                 job["message"] = f"Download error: {str(e)}"

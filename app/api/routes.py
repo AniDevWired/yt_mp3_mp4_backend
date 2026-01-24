@@ -1,11 +1,12 @@
+import os
 import uuid
-from fileinput import filename
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
+from fastapi.responses import FileResponse
+
 from app.api.schemas import ConvertRequest, JobStatusResponse
 from app.core.queue_system import job_queue, jobs
-from fastapi.responses import FileResponse
-import os
+from app.core.cookies import set_cookies, get_cookies
 
 router = APIRouter()
 
@@ -58,3 +59,18 @@ def download(job_id: str):
     filename = os.path.basename(file_path)
     return FileResponse(path=file_path, filename=filename, media_type="application/octet-stream")
 
+# Set cookies
+@router.post("/set-cookies")
+async def receive_cookies(request: Request):
+    data = await request.json()
+    cookie_string = data.get("cookies")
+    if not cookie_string:
+        raise HTTPException(status_code=400, detail="Cookies not set")
+    set_cookies(cookie_string)
+    return {"status": "ok", "message": "Cookies saved"}
+
+# health point
+@router.get("/cookies-status")
+def cookies_status():
+    cookies = get_cookies()
+    return {"present": bool(cookies)}
